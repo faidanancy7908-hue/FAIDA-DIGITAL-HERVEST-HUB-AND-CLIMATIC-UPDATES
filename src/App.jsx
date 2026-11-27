@@ -945,12 +945,12 @@ Authorized Signature: Faida Nancy (General Director)
               src={img}
               alt=""
               className="w-full h-full object-cover"
-              style={{ opacity: 0.12 }}
+              style={{ opacity: 0.30 }}
             />
           </div>
         ))}
         {/* Soft white overlay so content stays readable */}
-        <div className="absolute inset-0 bg-white/60" />
+        <div className="absolute inset-0 bg-white/40" />
       </div>
       <div className={`relative z-10 min-h-screen p-4 md:p-8 pb-24 md:pb-32 font-sans selection:bg-emerald-500/30 transition-colors duration-500 ${isDarkMode ? 'bg-transparent text-slate-100' : 'bg-transparent text-slate-900'}`}>
       <div className="max-w-7xl mx-auto">
@@ -2638,51 +2638,79 @@ Authorized Signature: Faida Nancy (General Director)
 
           {activeRole === 'Farmer' && (
             <div className="space-y-4">
-              {/* ════════════════════════════════════════════
-                  FARMER PAGE — QUICK NAVIGATION MENU
-              ════════════════════════════════════════════ */}
               <div className="glass-panel p-4 border-l-4 border-l-emerald-500">
-                <details className="group">
-                  <summary className="flex items-center justify-between cursor-pointer list-none select-none py-1">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">📋</span>
-                      <div>
-                        <h2 className="text-base font-black uppercase tracking-widest text-emerald-400">Page Navigation</h2>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Click to jump to any section</p>
-                      </div>
+                {/* ══════════════════════════════════════════
+                    FARMER HUB — KEY OPERATIONS DROPDOWN
+                ══════════════════════════════════════════ */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-2xl">⚡</span>
+                    <div>
+                      <h2 className="text-base font-black uppercase tracking-widest text-emerald-700">Key Operations</h2>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Select &amp; jump to any section instantly</p>
                     </div>
-                    <ChevronDown className="text-emerald-400 w-5 h-5 transition-transform duration-300 group-open:rotate-180 shrink-0" />
-                  </summary>
-                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-4 border-t border-slate-700/40">
-                    {[
-                      { id: 'weather-section',         icon: '🌤️', label: 'Weather & IoT Sensors',       desc: 'Live climate & soil alerts' },
-                      { id: 'planning-section',         icon: '📅', label: 'Crop Planning Calendar',      desc: 'Planting & seasonal schedules' },
-                      { id: 'guidelines-section',       icon: '📖', label: 'Farmer Guidelines & IPM',     desc: 'Best practices & pest management' },
-                      { id: 'resource-center',          icon: '📦', label: 'Resource Center',             desc: 'Tools, seeds & input requests' },
-                      { id: 'tools-section',            icon: '🛠️', label: 'Smart Farming Tools',         desc: 'Calculators & spray planners' },
-                      { id: 'market-section',           icon: '📈', label: 'Market Prices',               desc: 'Live commodity prices & trends' },
-                      { id: 'magoba-ai-section',        icon: '🤖', label: 'FANCY AI Assistant',          desc: 'Disease, pest & weather help' },
-                      { id: 'applications-list-farmer', icon: '📝', label: 'My Applications',             desc: 'Track support requests' },
-                      { id: 'disease-section',          icon: '🌿', label: 'Crop Disease Guide',          desc: 'Identify & treat crop diseases' },
-                    ].map(({ id, icon, label, desc }) => (
-                      <button
-                        key={id}
-                        onClick={() => {
-                          const el = document.getElementById(id);
-                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/40 hover:bg-emerald-500/10 border border-slate-700/40 hover:border-emerald-500/40 transition-all text-left group/nav w-full"
-                      >
-                        <span className="text-lg shrink-0">{icon}</span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-slate-200 group-hover/nav:text-emerald-400 transition-colors leading-tight truncate">{label}</p>
-                          <p className="text-[10px] text-slate-500 mt-0.5 leading-tight truncate">{desc}</p>
-                        </div>
-                        <ArrowRight className="text-slate-600 group-hover/nav:text-emerald-400 w-3 h-3 shrink-0 transition-colors" />
-                      </button>
-                    ))}
                   </div>
-                </details>
+                  <div className="relative flex-1">
+                    <select
+                      defaultValue=""
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        if (!id) return;
+                        const el = document.getElementById(id);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        e.target.value = '';
+                      }}
+                      className="w-full appearance-none bg-white border-2 border-emerald-400 text-slate-800 font-bold text-sm rounded-xl px-4 py-3 pr-10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-md hover:border-emerald-500 transition-all"
+                    >
+                      <option value="" disabled>🌿 Choose a key operation…</option>
+                      <optgroup label="—— Climate & Soil ——">
+                        <option value="weather-section">🌤️  Weather & IoT Sensors — Live climate & soil alerts</option>
+                      </optgroup>
+                      <optgroup label="—— Planning & Knowledge ——">
+                        <option value="planning-section">📅  Crop Planning Calendar — Planting & seasonal schedules</option>
+                        <option value="guidelines-section">📖  Farmer Guidelines & IPM — Best practices & pest management</option>
+                        <option value="disease-section">🌿  Crop Disease Guide — Identify & treat crop diseases</option>
+                      </optgroup>
+                      <optgroup label="—— Resources & Tools ——">
+                        <option value="resource-center">📦  Resource Center — Tools, seeds & input requests</option>
+                        <option value="tools-section">🛠️  Smart Farming Tools — Calculators & spray planners</option>
+                      </optgroup>
+                      <optgroup label="—— Market & AI ——">
+                        <option value="market-section">📈  Market Prices — Live commodity prices & trends</option>
+                        <option value="magoba-ai-section">🤖  FANCY AI Assistant — Disease, pest & weather help</option>
+                      </optgroup>
+                      <optgroup label="—— My Account ——">
+                        <option value="applications-list-farmer">📝  My Applications — Track your support requests</option>
+                      </optgroup>
+                    </select>
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-600">
+                      <ChevronDown size={18} />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-200">
+                  {[
+                    { id: 'weather-section',          icon: '🌤️', label: 'IoT Sensors' },
+                    { id: 'magoba-ai-section',         icon: '🤖', label: 'FANCY AI' },
+                    { id: 'market-section',            icon: '📈', label: 'Market Prices' },
+                    { id: 'resource-center',           icon: '📦', label: 'Resources' },
+                    { id: 'tools-section',             icon: '🛠️', label: 'Tools' },
+                    { id: 'planning-section',          icon: '📅', label: 'Crop Plan' },
+                    { id: 'disease-section',           icon: '🌿', label: 'Disease Guide' },
+                    { id: 'applications-list-farmer',  icon: '📝', label: 'My Applications' },
+                  ].map(({ id, icon, label }) => (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        const el = document.getElementById(id);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-bold hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all shadow-sm"
+                    >
+                      <span>{icon}</span> {label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* FANCY AI Assistant Section */}

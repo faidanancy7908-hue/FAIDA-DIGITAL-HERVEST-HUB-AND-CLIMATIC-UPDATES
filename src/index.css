@@ -13,7 +13,7 @@
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.3); border-radius: 999px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,0.6); }
 
-/* ── Glass Panel — Core UI card component ──────────────────── */
+/* ── Glass Panel ────────────────────────────────────────────── */
 html.dark .glass-panel {
   background: rgba(15, 23, 42, 0.60);
   backdrop-filter: blur(16px);
@@ -27,155 +27,167 @@ html.dark .glass-panel:hover {
   box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
   border-color: rgba(255,255,255,0.12);
 }
-
-html.light .glass-panel {
-  background: rgba(255,255,255,0.92);
+html.light .glass-panel,
+.glass-panel {
+  background: rgba(255,255,255,0.95);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(16,185,129,0.15);
   border-radius: 1.25rem;
-  box-shadow: 0 2px 20px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.07);
   color: #0f172a;
-}
-html.light .glass-panel:hover {
-  box-shadow: 0 6px 30px rgba(0,0,0,0.10);
-  border-color: rgba(16,185,129,0.30);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   GLOBAL TEXT VISIBILITY — force all text dark on light bg
+   UNIVERSAL BLACK TEXT ON WHITE — every element readable
 ══════════════════════════════════════════════════════════════ */
 
-/* Base: every element in the app gets dark text by default */
-body {
-  color: #0f172a !important;
-}
-
-/* ALL slate/white text classes → dark on light backgrounds */
-.text-white,
-.text-slate-100,
-.text-slate-200,
-.text-slate-300 {
-  color: #1e293b !important;
-}
-.text-slate-400,
-.text-slate-500 {
-  color: #475569 !important;
-}
-.text-slate-600 { color: #334155 !important; }
-
-/* headings */
-h1, h2, h3, h4, h5, h6 { color: #0f172a !important; }
-
-/* paragraphs and spans */
-p, span, label, li, td, th { color: inherit; }
-
-/* ── EXCEPTIONS: white text must stay white on coloured buttons/badges ── */
-button[class*="bg-emerald"],
-button[class*="bg-amber"],
-button[class*="bg-red"],
-button[class*="bg-purple"],
-button[class*="bg-slate-9"],
-a[class*="bg-emerald"],
-a[class*="bg-amber"] {
-  color: #ffffff !important;
-}
-
-/* Keep icon/accent colours */
-.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700 { color: inherit; }
-.text-amber-400,   .text-amber-500,   .text-amber-600,   .text-amber-700   { color: inherit; }
-.text-red-400,     .text-red-500      { color: inherit; }
-
-/* Header stays dark-themed (slate-950 bg) */
-header .text-white,
-header .text-slate-300,
-header .text-slate-400 {
-  color: #e2e8f0 !important;
-}
-header h1, header h2, header h3 {
-  color: #ffffff !important;
-}
-
-/* Drawer sidebar stays dark */
-.sidebar-drawer .text-white,
-.sidebar-drawer .text-slate-300 {
-  color: #e2e8f0 !important;
-}
-
-/* FANCY AI chat bubbles — keep white text on dark bubbles */
-.bg-emerald-600\/20 .text-white,
-.bg-white\/15 .text-white,
-[class*="bg-slate-9"] .text-white {
-  color: #e2e8f0 !important;
-}
-
-/* glass-panel light overrides */
-html.light .glass-panel,
-.glass-panel {
+/* Reset ALL text to near-black by default */
+*,
+*::before,
+*::after {
   color: #0f172a;
 }
 
-/* Emerald/amber/red accent text: keep coloured */
+/* Body */
+body {
+  color: #0f172a !important;
+  background-color: #f8fafc;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* All heading levels */
+h1, h2, h3, h4, h5, h6 {
+  color: #0f172a !important;
+}
+
+/* All text utilities → dark */
+.text-white     { color: #0f172a !important; }
+.text-slate-50,
+.text-slate-100,
+.text-slate-200,
+.text-slate-300 { color: #1e293b !important; }
+.text-slate-400 { color: #475569 !important; }
+.text-slate-500 { color: #64748b !important; }
+.text-slate-600 { color: #334155 !important; }
+.text-slate-700 { color: #1e293b !important; }
+.text-slate-800 { color: #0f172a !important; }
+.text-slate-900 { color: #0f172a !important; }
+.text-gray-100,
+.text-gray-200,
+.text-gray-300  { color: #1e293b !important; }
+.text-gray-400  { color: #4b5563 !important; }
+.text-gray-500  { color: #6b7280 !important; }
+.text-zinc-300,
+.text-zinc-400  { color: #52525b !important; }
+
+/* ─── Accent colours: keep them vivid ──────────────────────── */
+.text-emerald-300 { color: #6ee7b7 !important; }
 .text-emerald-400 { color: #34d399 !important; }
 .text-emerald-500 { color: #10b981 !important; }
 .text-emerald-600 { color: #059669 !important; }
 .text-emerald-700 { color: #047857 !important; }
+.text-amber-300   { color: #fcd34d !important; }
 .text-amber-400   { color: #fbbf24 !important; }
 .text-amber-500   { color: #f59e0b !important; }
 .text-amber-600   { color: #d97706 !important; }
 .text-red-400     { color: #f87171 !important; }
 .text-red-500     { color: #ef4444 !important; }
+.text-red-600     { color: #dc2626 !important; }
 .text-purple-400  { color: #c084fc !important; }
+.text-purple-500  { color: #a855f7 !important; }
+.text-blue-400    { color: #60a5fa !important; }
+.text-blue-500    { color: #3b82f6 !important; }
+.text-cyan-400    { color: #22d3ee !important; }
+.text-pink-400    { color: #f472b6 !important; }
+.text-rose-400    { color: #fb7185 !important; }
+.text-sky-400     { color: #38bdf8 !important; }
+.text-indigo-400  { color: #818cf8 !important; }
+.text-teal-400    { color: #2dd4bf !important; }
+.text-lime-400    { color: #a3e635 !important; }
+.text-orange-400  { color: #fb923c !important; }
+.text-yellow-400  { color: #facc15 !important; }
 
-/* Input fields: always readable */
+/* ─── HEADER: stays dark-themed ────────────────────────────── */
+header *                              { color: #e2e8f0; }
+header .text-white                    { color: #ffffff !important; }
+header h1, header h2, header h3       { color: #ffffff !important; }
+header .text-emerald-400              { color: #34d399 !important; }
+header .text-amber-400                { color: #fbbf24 !important; }
+header .text-slate-300                { color: #cbd5e1 !important; }
+header .text-slate-400                { color: #94a3b8 !important; }
+header button                         { color: #e2e8f0; }
+header button[class*="bg-emerald"]    { color: #ffffff !important; }
+header button[class*="bg-amber"]      { color: #ffffff !important; }
+
+/* ─── SIDEBAR / DRAWER: stays dark ─────────────────────────── */
+.sidebar-drawer *            { color: #e2e8f0; }
+.sidebar-drawer .text-white  { color: #ffffff !important; }
+nav[class*="bg-slate-9"] *,
+nav[class*="bg-slate-8"] *   { color: #e2e8f0; }
+
+/* ─── FANCY AI chat dark box ────────────────────────────────── */
+[class*="from-slate-9"] *,
+[class*="bg-slate-900"] *,
+[class*="bg-slate-800"] * {
+  color: #e2e8f0;
+}
+[class*="bg-slate-900"] .text-emerald-400 { color: #34d399 !important; }
+[class*="bg-slate-900"] .text-amber-400   { color: #fbbf24 !important; }
+
+/* Auth screen dark background */
+[class*="from-slate-9"][class*="to-slate-8"] *,
+.auth-screen *               { color: #e2e8f0; }
+
+/* ─── Buttons with coloured backgrounds: white text ─────────── */
+button[class*="bg-emerald"],
+button[class*="bg-amber"],
+button[class*="bg-red"],
+button[class*="bg-purple"],
+button[class*="bg-blue"],
+button[class*="bg-rose"],
+button[class*="bg-slate-9"],
+button[class*="bg-slate-8"],
+a[class*="bg-emerald"],
+a[class*="bg-amber"],
+a[class*="bg-red"] {
+  color: #ffffff !important;
+}
+
+/* ─── Badges, pills, tags ───────────────────────────────────── */
+[class*="bg-emerald"][class*="text-emerald"] { color: #065f46 !important; }
+[class*="bg-amber"][class*="text-amber"]     { color: #92400e !important; }
+[class*="bg-red"][class*="text-red"]         { color: #991b1b !important; }
+
+/* ─── Inputs: always readable ───────────────────────────────── */
 input, select, textarea {
   color: #0f172a !important;
-  background-color: #f8fafc !important;
+  background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
 input::placeholder, textarea::placeholder {
   color: #94a3b8 !important;
 }
 
-/* ── Light mode text overrides ─────────────────────────────── */
-html.light .text-slate-100,
-html.light .text-slate-200,
-html.light .text-slate-300 { color: #1e293b !important; }
-html.light .text-slate-400,
-html.light .text-slate-500 { color: #475569 !important; }
-html.light .text-white     { color: #0f172a !important; }
-
-/* ── Button text — always readable on colored backgrounds ───── */
-button[class*="bg-emerald"],
-button[class*="bg-amber"],
-button[class*="bg-red"],
-button[class*="bg-purple"] { color: #ffffff !important; }
-
-/* ── Smooth section transitions ────────────────────────────── */
+/* ─── Smooth section transitions ────────────────────────────── */
 .section-transition {
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Details/Summary dropdown arrow hide ───────────────────── */
+/* ─── Details/Summary ────────────────────────────────────────── */
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 
-/* ── Fade-in animation ─────────────────────────────────────── */
+/* ─── Fade-in animation ──────────────────────────────────────── */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
 
-/* ── Professional typography ───────────────────────────────── */
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* ── Shimmer loading effect ────────────────────────────────── */
+/* ─── Shimmer loading ────────────────────────────────────────── */
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position:  200% 0; }
@@ -184,4 +196,29 @@ body {
   background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.1) 50%, transparent 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
+}
+
+/* ─── Tables ─────────────────────────────────────────────────── */
+table, thead, tbody, tr, td, th {
+  color: #0f172a !important;
+}
+thead th {
+  background-color: #f1f5f9;
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+/* ─── Cards / section panels (white bg) ──────────────────────── */
+.bg-white *,
+[class*="bg-white"] *,
+[class*="bg-slate-50"] *,
+[class*="bg-gray-50"] * {
+  color: #0f172a;
+}
+
+/* ─── Tooltip / dropdown menus ──────────────────────────────── */
+[role="tooltip"] *,
+[role="menu"] *,
+[role="listbox"] * {
+  color: #0f172a;
 }
