@@ -2,8 +2,14 @@ import express from 'express';
 import cors from 'cors';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -11,6 +17,201 @@ const PORT = process.env.PORT || 3001;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// ═══════════════════════════════════════════════════════════════════════════
+// USER DATABASE — persistent JSON file storage
+// ═══════════════════════════════════════════════════════════════════════════
+const USERS_DB_PATH = path.join(__dirname, 'users_db.json');
+
+function loadUsers() {
+  try {
+    if (fs.existsSync(USERS_DB_PATH)) {
+      return JSON.parse(fs.readFileSync(USERS_DB_PATH, 'utf8'));
+    }
+  } catch (e) { console.error('Error loading users DB:', e); }
+  return {};
+}
+
+function saveUsers(users) {
+  try {
+    fs.writeFileSync(USERS_DB_PATH, JSON.stringify(users, null, 2), 'utf8');
+  } catch (e) { console.error('Error saving users DB:', e); }
+}
+
+// Load users on startup
+let usersDB = loadUsers();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// USER MANAGEMENT API ROUTES
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Called on every login — registers user and logs their activity
+app.post('/api/users/login', (req, res) => {
+  const { email, displayName, role } = req.body;
+  if (!email) return res.status(400).json({ error: 'Email required' });
+
+  const key = email.toLowerCase().trim();
+  const now = new Date().toISOString();
+
+  if (!usersDB[key]) {
+    // First time login — start free trial
+    usersDB[key] = {
+      email: key,
+      displayName: displayName || key.split('@')[0],
+      role: role || 'Farmer',
+      firstLoginAt: now,
+      lastLoginAt: now,
+      loginCount: 1,
+      loginHistory: [{ at: now, role }],
+      status: 'active',       // active | blocked | subscribed
+      trialEndsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      subscribed: false,
+      blockedAt: null,
+      blockedReason: '',
+      notes: ''
+    };
+  } else {
+    // Returning user — update login record
+    usersDB[key].lastLoginAt = now;
+    usersDB[key].loginCount = (usersDB[key].loginCount || 0) + 1;
+    usersDB[key].displayName = displayName || usersDB[key].displayName;
+    usersDB[key].role = role || usersDB[key].role;
+    if (!usersDB[key].loginHistory) usersDB[key].loginHistory = [];
+    usersDB[key].loginHistory.unshift({ at: now, role });
+    // Keep only last 20 login events
+    if (usersDB[key].loginHistory.length > 20) {
+      usersDB[key].loginHistory = usersDB[key].loginHistory.slice(0, 20);
+    }
+  }
+
+  saveUsers(usersDB);
+
+  const user = usersDB[key];
+  const trialDaysLeft = Math.max(0, Math.ceil(
+    (new Date(user.trialEndsAt) - Date.now()) / (1000 * 60 * 60 * 24)
+  ));
+
+  res.json({
+    success: true,
+    status: user.status,
+    subscribed: user.subscribed,
+    trialDaysLeft,
+    trialEndsAt: user.trialEndsAt,
+    blocked: user.status === 'blocked',
+    blockedReason: user.blockedReason || ''
+  });
+});
+
+// Check a user's access status (called on app load)
+app.get('/api/users/check', (req, res) => {
+  const email = req.query.email?.toLowerCase().trim();
+  if (!email) return res.status(400).json({ error: 'Email required' });
+
+  const user = usersDB[email];
+  if (!user) return res.json({ exists: false, status: 'new' });
+
+  const trialDaysLeft = Math.max(0, Math.ceil(
+    (new Date(user.trialEndsAt) - Date.now()) / (1000 * 60 * 60 * 24)
+  ));
+  const trialExpired = new Date(user.trialEndsAt) < new Date();
+
+  res.json({
+    exists: true,
+    status: user.status,
+    subscribed: user.subscribed,
+    trialDaysLeft,
+    trialExpired,
+    blocked: user.status === 'blocked',
+    blockedReason: user.blockedReason || ''
+  });
+});
+
+// ADMIN: Get all users
+app.get('/api/admin/users', (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  // Simple admin key check (CEO email acts as key)
+  if (adminKey !== 'faidanancy7908@gmail.com') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const list = Object.values(usersDB).map(u => ({
+    ...u,
+    trialDaysLeft: Math.max(0, Math.ceil(
+      (new Date(u.trialEndsAt) - Date.now()) / (1000 * 60 * 60 * 24)
+    )),
+    trialExpired: new Date(u.trialEndsAt) < new Date()
+  }));
+  // Sort: blocked first, then by lastLoginAt desc
+  list.sort((a, b) => new Date(b.lastLoginAt) - new Date(a.lastLoginAt));
+  res.json({ users: list, total: list.length });
+});
+
+// ADMIN: Block a user
+app.post('/api/admin/block', (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  if (adminKey !== 'faidanancy7908@gmail.com') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const { email, reason } = req.body;
+  const key = email?.toLowerCase().trim();
+  if (!key || !usersDB[key]) return res.status(404).json({ error: 'User not found' });
+
+  usersDB[key].status = 'blocked';
+  usersDB[key].blockedAt = new Date().toISOString();
+  usersDB[key].blockedReason = reason || 'Trial expired — subscription required.';
+  saveUsers(usersDB);
+  res.json({ success: true, message: `${key} has been blocked.` });
+});
+
+// ADMIN: Unblock / Activate a user
+app.post('/api/admin/unblock', (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  if (adminKey !== 'faidanancy7908@gmail.com') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const { email } = req.body;
+  const key = email?.toLowerCase().trim();
+  if (!key || !usersDB[key]) return res.status(404).json({ error: 'User not found' });
+
+  usersDB[key].status = 'active';
+  usersDB[key].blockedAt = null;
+  usersDB[key].blockedReason = '';
+  saveUsers(usersDB);
+  res.json({ success: true, message: `${key} has been unblocked.` });
+});
+
+// ADMIN: Mark user as subscribed
+app.post('/api/admin/subscribe', (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  if (adminKey !== 'faidanancy7908@gmail.com') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const { email } = req.body;
+  const key = email?.toLowerCase().trim();
+  if (!key || !usersDB[key]) return res.status(404).json({ error: 'User not found' });
+
+  usersDB[key].subscribed = true;
+  usersDB[key].status = 'active';
+  usersDB[key].subscribedAt = new Date().toISOString();
+  usersDB[key].blockedAt = null;
+  usersDB[key].blockedReason = '';
+  saveUsers(usersDB);
+  res.json({ success: true, message: `${key} marked as subscribed.` });
+});
+
+// ADMIN: Update notes on a user
+app.post('/api/admin/notes', (req, res) => {
+  const adminKey = req.headers['x-admin-key'];
+  if (adminKey !== 'faidanancy7908@gmail.com') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  const { email, notes } = req.body;
+  const key = email?.toLowerCase().trim();
+  if (!key || !usersDB[key]) return res.status(404).json({ error: 'User not found' });
+  usersDB[key].notes = notes || '';
+  saveUsers(usersDB);
+  res.json({ success: true });
+});
+
 
 // Initial simulated data state
 let iotData = {

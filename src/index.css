@@ -13,30 +13,104 @@
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.3); border-radius: 999px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,0.6); }
 
-/* ── Glass Panel ────────────────────────────────────────────── */
+/* ── Glass Panel — WHITE solid background ───────────────────── */
 html.dark .glass-panel {
-  background: rgba(15, 23, 42, 0.60);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0;
   border-radius: 1.25rem;
-  box-shadow: 0 4px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+  color: #0f172a !important;
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 html.dark .glass-panel:hover {
-  box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
-  border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+  border-color: rgba(16,185,129,0.35);
 }
 html.light .glass-panel,
 .glass-panel {
-  background: rgba(255,255,255,0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(16,185,129,0.15);
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0;
   border-radius: 1.25rem;
-  box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  color: #0f172a !important;
+}
+
+/* ── All section / card containers → white background ──────── */
+section,
+[class*="rounded-2xl"]:not([class*="bg-slate-9"]):not([class*="bg-slate-8"]):not([class*="bg-emerald-6"]):not(button):not(span):not(a),
+[class*="rounded-3xl"]:not([class*="bg-slate-9"]):not([class*="bg-slate-8"]):not(button):not(span):not(a) {
+  background-color: #ffffff;
+}
+
+/* ── Explicit bg-white and bg-slate-50 panels ───────────────── */
+.bg-white, [class*="bg-white\/"] {
+  background-color: #ffffff !important;
+}
+[class*="bg-slate-50"], [class*="bg-gray-50"] {
+  background-color: #f8fafc !important;
+}
+
+/* ── Dark panels that MUST stay dark ────────────────────────── */
+[class*="bg-slate-900"],
+[class*="bg-slate-800"],
+[class*="bg-slate-950"],
+[style*="background:linear-gradient(135deg,#0f172a"],
+[style*="background: linear-gradient(135deg, #0f172a"] {
+  background-color: unset !important;
+}
+
+/* ── Main page wrapper ──────────────────────────────────────── */
+main, .main-content, #root > div {
+  background-color: #f8fafc;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FORCE ALL CONTENT CONTAINERS TO WHITE / NEAR-WHITE
+══════════════════════════════════════════════════════════════ */
+
+/* Every p-4 / p-5 / p-6 / p-8 div that isn't a button/badge → white */
+div[class*=" p-4"], div[class*=" p-5"], div[class*=" p-6"], div[class*=" p-8"],
+div[class^="p-4"],  div[class^="p-5"],  div[class^="p-6"],  div[class^="p-8"] {
+  background-color: #ffffff;
   color: #0f172a;
 }
+
+/* Sections always white */
+section {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Grid / flex containers that hold cards */
+div[class*="grid"], div[class*="space-y"] {
+  background-color: transparent;
+}
+
+/* Gradient overrides — keep intentional gradients */
+[class*="bg-gradient-to"] {
+  background-color: unset;
+}
+
+/* Dark-only exceptions: slate-900 / slate-800 / slate-950 backgrounds stay dark */
+[class*="bg-slate-900"] { background-color: #0f172a !important; }
+[class*="bg-slate-800"] { background-color: #1e293b !important; }
+[class*="bg-slate-950"] { background-color: #020617 !important; }
+[class*="bg-slate-700"] { background-color: #334155 !important; }
+
+/* Coloured accent backgrounds (badges, pills) stay their colour */
+[class*="bg-emerald-5"], [class*="bg-emerald-6"] { background-color: unset; }
+[class*="bg-amber-5"],   [class*="bg-amber-4"]   { background-color: unset; }
+[class*="bg-red-5"],     [class*="bg-red-4"]      { background-color: unset; }
+[class*="bg-purple-5"]                            { background-color: unset; }
+
+/* Light accent tints stay as-is */
+[class*="bg-emerald-50"] { background-color: #ecfdf5 !important; }
+[class*="bg-amber-50"]   { background-color: #fffbeb !important; }
+[class*="bg-red-50"]     { background-color: #fef2f2 !important; }
+[class*="bg-purple-50"]  { background-color: #faf5ff !important; }
+[class*="bg-blue-50"]    { background-color: #eff6ff !important; }
+[class*="bg-slate-100"]  { background-color: #f1f5f9 !important; }
+[class*="bg-slate-50"]   { background-color: #f8fafc !important; }
 
 /* ══════════════════════════════════════════════════════════════
    UNIVERSAL BLACK TEXT ON WHITE — every element readable
