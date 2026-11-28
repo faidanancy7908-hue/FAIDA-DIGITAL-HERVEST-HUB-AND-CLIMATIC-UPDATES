@@ -1189,7 +1189,7 @@ Authorized Signature: Faida Nancy (General Director)
                     className="w-32 h-32 rounded-2xl overflow-hidden border-4 border-white shadow-xl bg-white p-1.5 transform hover:scale-105 transition-transform duration-500 block relative"
                   >
                     <img 
-                      src={`https://quickchart.io/qr?text=${encodeURIComponent(PORTAL_URL)}&size=160`} 
+                      src={`https://quickchart.io/qr?text=${encodeURIComponent(PORTAL_URL)}&size=160&centerImageUrl=https://img.icons8.com/color/48/000000/sprout.png`} 
                       alt="FAIDA Portal QR Code" 
                       className="w-full h-full object-contain"
                       loading="lazy"
